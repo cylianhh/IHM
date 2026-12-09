@@ -1,0 +1,5 @@
+cat << 'EOF' > .gitignore
+target/
+.DS_Store
+.vscode/
+EOF

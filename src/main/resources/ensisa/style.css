@@ -1,0 +1,4 @@
+/* Fond blanc : rend la surface « pickable » sur toute son étendue. */
+.drawing-surface {
+    -fx-background-color: white;
+}

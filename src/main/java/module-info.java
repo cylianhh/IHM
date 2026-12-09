@@ -4,5 +4,5 @@ module ensisa {
 
     opens ensisa.graph to javafx.fxml;
     exports ensisa.graph;
-    // exports ensisa.graph.model;
+    exports ensisa.graph.model;
 }

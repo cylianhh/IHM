@@ -3,11 +3,10 @@ package ensisa.graph.tool;
 import ensisa.graph.model.Document;
 import ensisa.graph.model.Point;
 import ensisa.graph.view.PreviewLayer;
-import javafx.scene.Cursor;
 import javafx.scene.input.MouseEvent;
 
 public class DrawTool implements Tool {
-    private static final double MIN_LENGTH = 3.0;
+    // private static final double MIN_LENGTH = 3.0;
     private final Document document;
     private final PreviewLayer preview;
     private Point draft;  
@@ -32,8 +31,8 @@ public class DrawTool implements Tool {
         if (draft == null || !event.isPrimaryButtonDown()) {
             return;
         }
-        draft.endXProperty().set(event.getX());
-        draft.endYProperty().set(event.getY());
+        draft.xProperty().set(event.getX());
+        draft.yProperty().set(event.getY());
     }
 
     @Override
@@ -42,8 +41,9 @@ public class DrawTool implements Tool {
             return;
         }
         draft.xProperty().set(event.getX());
-        draft.xProperty().set(event.getY());
+        draft.yProperty().set(event.getY());
         preview.clearPreview();
+        document.getPoints().add(draft);
         draft = null;
     }
 

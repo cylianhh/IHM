@@ -1,104 +1,94 @@
-package ensisa.lines.tool;
+package ensisa.graph.tool;
 
-import ensisa.lines.Selection;
-import ensisa.lines.model.Document;
-import ensisa.lines.model.Segment;
-import ensisa.lines.view.SelectionLayer;
-import javafx.collections.SetChangeListener;
+import ensisa.graph.model.Document;
+import ensisa.graph.model.Point;
+import ensisa.graph.view.PreviewLayer;
 import javafx.scene.input.MouseEvent;
 
 public class SelectTool implements Tool {
-    enum State { initial, selection, selectionAtStart, selectionAtEnd }
+    private static final double HIT_RADIUS = 8.0;
+
+    enum State { initial, creating, dragging }
+
     private State state;
     private final Document document;
-    private final SelectionLayer selectionLayer;
-    private final Selection selection;
-    private Segment segment;
+    private final PreviewLayer preview;
+    private Point point;
     private double lastX;
     private double lastY;
 
-    public SelectTool(Document document, SelectionLayer selectionLayer, Selection selection) {
+    public SelectTool(Document document, PreviewLayer preview) {
         this.document = document;
-        this.selectionLayer = selectionLayer;
-        this.selection = selection;
-        state = State.initial;
-
-        selection.getSelectedSegments().addListener((SetChangeListener<Segment>)
-        change -> {
-            if (change.wasRemoved()) {
-                selectionLayer.deselectLine(change.getElementRemoved());
-            }
-            if (change.wasAdded()) {
-                selectionLayer.selectLine(change.getElementAdded());
-            }
-        });
+        this.preview = preview;
+        this.state = State.initial;
     }
 
-    public Segment findSegmentForPoint(double x, double y) {
-        for (var Segment : document.getSegments()) {
-            if (selectionLayer.isPointInStartSelectionSquare(x, y, Segment) ||
-                selectionLayer.isPointInEndSelectionSquare(x, y, Segment) ||
-                selectionLayer.isPointInSegment(x, y, Segment))
-                return Segment;
+    private Point findPointAt(double x, double y) {
+        double maxDistSq = HIT_RADIUS * HIT_RADIUS;
+        for (Point p : document.getPoints()) {
+            double dx = x - p.getStartX();
+            double dy = y - p.getStartY();
+            if (dx * dx + dy * dy <= maxDistSq) {
+                return p;
+            }
         }
         return null;
     }
 
     @Override
     public void mousePressed(MouseEvent event) {
-        if (event.isPrimaryButtonDown()) {
-            state = State.selection;
-            lastX = event.getX();
-            lastY = event.getY();
-            segment = findSegmentForPoint(event.getX(), event.getY());
-            if (segment != null) {
-                var isSelected = selection.getSelectedSegments().contains(segment);
-                if (isSelected && selectionLayer.isPointInStartSelectionSquare(event.getX(), event.getY(), segment)) {
-                    state = State.selectionAtStart;
-                } else if (isSelected && selectionLayer.isPointInEndSelectionSquare(event.getX(), event.getY(), segment)) {
-                    state = State.selectionAtEnd;
-                } else {
-                if (!event.isShiftDown()) {
-                    if (!isSelected)
-                        selection.selectSegment(segment, false);
-                } else if (isSelected) selection.deselectSegment(segment);
-                else selection.selectSegment(segment, true);
-                }
-                } else {
-                    if (!event.isShiftDown()) selection.deselectAll();
-            }
+        if (!event.isPrimaryButtonDown()) {
+            return;
         }
-    }
+        double x = event.getX();
+        double y = event.getY();
+        lastX = x;
+        lastY = y;
 
-    @Override
-    public void mouseReleased(MouseEvent event) {
-        state = State.initial;
+        Point hit = findPointAt(x, y);
+        if (hit != null) {
+            point = hit;
+            state = State.dragging;
+        } else {
+            Point created = new Point();
+            created.setStartX(x);
+            created.setStartY(y);
+            point = created;
+            state = State.creating;
+            preview.showPreview(point);
+        }
     }
 
     @Override
     public void mouseDragged(MouseEvent event) {
-        if (event.isPrimaryButtonDown()) {
-            double deltaX = event.getX() - lastX;
-            double deltaY = event.getY() - lastY;
-            switch (state) {
-                case selection:
-                    for (var line : selection.getSelectedSegments()) {
-                        line.offset(deltaX, deltaY);
-                    }
-                    break;
-                case selectionAtStart: {
-                        segment.setStartX(segment.getStartX() + deltaX);
-                        segment.setStartY(segment.getStartY() + deltaY);
-                    }
-                    break;
-                case selectionAtEnd: {
-                    segment.setEndX(segment.getEndX() + deltaX);
-                    segment.setEndY(segment.getEndY() + deltaY);
-                    }
-                    break;
-            }
-            lastX = event.getX();
-            lastY = event.getY();
+        if (!event.isPrimaryButtonDown() || point == null) {
+            return;
         }
+        double x = event.getX();
+        double y = event.getY();
+        double deltaX = x - lastX;
+        double deltaY = y - lastY;
+
+        if (state == State.creating) {
+            point.setStartX(x);
+            point.setStartY(y);
+        } else if (state == State.dragging) {
+            point.offset(deltaX, deltaY);
+        }
+
+        lastX = x;
+        lastY = y;
+    }
+
+    @Override
+    public void mouseReleased(MouseEvent event) {
+        if (state == State.creating && point != null) {
+            point.setStartX(event.getX());
+            point.setStartY(event.getY());
+            preview.clearPreview();
+            document.getPoints().add(point);
+        }
+        point = null;
+        state = State.initial;
     }
 }

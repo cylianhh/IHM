@@ -2,6 +2,7 @@ package ensisa.graph.view;
 
 import ensisa.graph.model.Document;
 import ensisa.graph.tool.DrawTool;
+import ensisa.graph.tool.SelectTool;
 import ensisa.graph.tool.Tool;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
@@ -19,7 +20,7 @@ public final class DrawingSurface extends StackPane {
         ModelLayer modelLayer = new ModelLayer(model.getPoints());
         PreviewLayer previewLayer = new PreviewLayer();
         getChildren().addAll(modelLayer, previewLayer);
-        currentTool = new SimpleObjectProperty<>(new DrawTool(model, previewLayer));
+        currentTool = new SimpleObjectProperty<>(new SelectTool(model, previewLayer));
 
         setOnMousePressed(e -> getCurrentTool().mousePressed(e));
         setOnMouseDragged(e -> getCurrentTool().mouseDragged(e));

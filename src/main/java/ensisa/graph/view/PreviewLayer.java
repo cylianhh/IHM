@@ -14,7 +14,7 @@ public final class PreviewLayer extends Pane {
         setMouseTransparent(true);
     }
 
-    public void showPreview(Point center, double radius) {
+    public void showPreview(Point center) {
         clearPreview();
 
         preview = new Circle();
@@ -22,7 +22,7 @@ public final class PreviewLayer extends Pane {
         preview.centerXProperty().bind(center.xProperty());
         preview.centerYProperty().bind(center.yProperty());
 
-        preview.setRadius(radius);
+        preview.setRadius(5.0);
         preview.setFill(null);
         preview.setStroke(Color.BLACK);
         preview.setStrokeWidth(2.0);

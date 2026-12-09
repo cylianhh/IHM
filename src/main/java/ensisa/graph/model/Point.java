@@ -15,7 +15,7 @@ public class Point {
         return x.get();
     }
     
-    public DoubleProperty startXProperty() {
+    public DoubleProperty xProperty() {
         return x;
     }
 
@@ -27,7 +27,7 @@ public class Point {
         return y.get();
     }
 
-    public DoubleProperty startYProperty() {
+    public DoubleProperty yProperty() {
         return y;
     }
 

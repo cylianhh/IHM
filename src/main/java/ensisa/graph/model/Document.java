@@ -9,7 +9,7 @@ public class Document {
     public Document() {
         points = FXCollections.observableArrayList();
     }
-    public ObservableList<Point> getPoint() {
+    public ObservableList<Point> getPoints() {
         return points;
     }
 }
